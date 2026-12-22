@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Bili 视频简化 · 浏览器测试</title>
+<style>
+body { font: 16px/1.65 system-ui; max-width: 920px; margin: 32px auto; color: #24334a; }
+iframe { border: 0; position: fixed; left: 0; top: 0; opacity: 0; pointer-events: none; transform: scale(.1); transform-origin: top left; }
+pre { white-space: pre-wrap; }
+</style>
+<h1>播放器兼容性测试</h1>
+<pre id="report">正在运行…</pre>
+<iframe src="fixture.html" title="BPX 测试页面"></iframe>
+<script>
+  const fixture = document.querySelector('iframe');
+  const report = document.querySelector('#report');
+  const sizes = [[1366,768], [1440,900], [1920,1080], [2560,1440], [3440,1440], [960,720]];
+  let count = 0;
+  function runSize() {
+    const [width, height] = sizes[count];
+    fixture.width = width;
+    fixture.height = height;
+    fixture.contentWindow.postMessage({width, height}, '*');
+  }
+  addEventListener('message', e => {
+    if (e.source !== fixture.contentWindow) return;
+    if (e.data === 'ready') {
+      report.textContent = '';
+      runSize();
+    } else if (e.data.error) {
+      report.textContent += '失败 ' + e.data.error;
+    } else if (e.data.passed) {
+      report.textContent += e.data.passed + '\n';
+      if (++count === sizes.length) report.textContent += '全部通过';
+      else runSize();
+    }
+  });
+</script>
+</html>

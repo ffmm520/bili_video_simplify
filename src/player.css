@@ -1,0 +1,56 @@
+html body [data-bvs-skip] {
+  display: none !important;
+}
+
+/* BPX measures the scrollable episode list while it is hidden. */
+html body [data-bvs-panel="closed"] {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+/* Keep the site's positioning, typography and internal panel layout. */
+html body [data-bvs-panel="open"] {
+  display: var(--bvs-display, block) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+html body [data-bvs-panel="open"] .bpx-player-ctrl-quality-menu,
+html body [data-bvs-menu-open] .bpx-player-control-entity,
+html body [data-bvs-menu-open] .bpx-player-control-mask {
+  display: block !important;
+}
+
+html body [data-bvs-menu-open] .bpx-player-shadow-progress-area {
+  display: none !important;
+}
+
+html body [data-bvs-menu-open] :is(.bpx-player-control-wrap, .bpx-player-control-entity, .bpx-player-control-bottom) {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+}
+
+html body [data-bvs-menu-open] .bpx-player-control-wrap {
+  bottom: 0 !important;
+}
+
+[data-bvs-shortcut] {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+[data-bvs-shortcut]:is(:hover, :focus-visible) {
+  color: #00aeec;
+  background: #ffffff14;
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; }
+  #mirror-vdcon { display: flex; max-width: 1172px; margin: auto; padding-top: 64px; }
+  .left-container { width: 792px; }
+  .right-container { width: 350px; margin-left: 30px; }
+  .heading { height: 100px; }
+  #playerWrap { position: relative; height: 492px; }
+  .comments { min-height: 150vh; }
+  #bilibili-player, .bpx-player-container { height: 100%; }
+  #bilibili-player:has([data-screen="mini"]) {
+    position: fixed; bottom: 16px; right: 16px; width: 320px; height: 180px;
+  }
+  [data-screen="mini"] .bpx-player-sending-area { display: none; }
+  .bpx-player-video-area { height: calc(100% - 46px); background: #234; }
+  .bpx-player-sending-area { height: 46px; }
+  .bpx-player-control-bottom, .bpx-player-control-bottom > div { display: flex; }
+  .bpx-player-ctrl-btn { color: white; margin: 8px; }
+  .native, .bpx-player-ctrl-quality-menu { display: none; }
+  .bpx-player-ctrl-eplist-menu-wrap { opacity: 0; visibility: hidden; }
+  .bpx-player-ctrl-quality-menu-wrap { display: block; }
+  .bpx-player-ctrl-btn:hover .native, .bpx-player-ctrl-btn.hover .native { display:block; }
+  [data-ctrl-hidden="true"] .bpx-player-control-wrap { visibility:hidden; opacity:0; }
+</style>
+<link rel="stylesheet" href="../src/layout.css">
+<link rel="stylesheet" href="../src/player.css">
+<script src="../src/selectors.js"></script>
+<script src="../src/layout.js"></script>
+<script src="../src/controls.js"></script>
+<script src="../src/menus.js"></script>
+<script src="../src/main.js"></script>
+<script>
+  // Run the real startup path in <head>, before even the video page shell exists.
+  const startedBeforeBody = !document.body;
+  const stopEarly = BVS.start(() => true);
+</script>
+<div id="mirror-vdcon" class="video-container-v1">
+  <div class="left-container scroll-sticky">
+    <div id="viewbox_report" class="heading video-info-container">
+      <h1>视频标题</h1><span>播放量 · 弹幕数 · 发布时间</span>
+    </div>
+    <div id="playerWrap" class="player-wrap">
+      <div id="bilibili-player-placeholder"></div>
+      <div id="bilibili-player">
+        <template id="delayed-player">
+        <div class="bpx-player-container" data-screen="normal">
+          <div class="bpx-player-video-area">
+            <div class="bpx-player-control-wrap">
+              <div class="bpx-player-control-entity"><div class="bpx-player-control-bottom">
+                <div class="bpx-player-control-bottom-left">
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-prev">上一个</div>
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-play">播放</div>
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-next">下一个</div>
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-time">00:00</div>
+                </div>
+                <div class="bpx-player-control-bottom-right">
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-quality" tabindex="0">清晰度
+                    <div class="native bpx-player-ctrl-quality-menu-wrap"><ul class="bpx-player-ctrl-quality-menu"><li>1080p</li></ul></div>
+                  </div>
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-playbackrate">倍速
+                    <ul class="native bpx-player-ctrl-playbackrate-menu"><li>1.5x</li></ul>
+                  </div>
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-subtitle">字幕
+                    <div class="native bpx-player-ctrl-subtitle-box"><div data-action="close">关闭</div></div>
+                  </div>
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-volume">音量<input type="range"></div>
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-setting">设置
+                    <div class="native bpx-player-ctrl-setting-box"><input type="checkbox"></div>
+                  </div>
+                  <div class="bpx-player-ctrl-btn bpx-player-ctrl-full">全屏</div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="bpx-player-sending-area">弹幕</div>
+        </div>
+        </template>
+      </div>
+    </div>
+    <div class="toolbar">点赞、投币、收藏</div>
+    <div class="comments">评论</div>
+  </div>
+  <div class="right-container">推荐</div>
+</div>
+<script src="fixture.js"></script>
