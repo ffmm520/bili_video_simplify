@@ -5,7 +5,7 @@ BVS.layout = function (wrap, right, player, send) {
   const page = wrap.closest(BVS.page);
   const left = wrap.closest(BVS.left);
   if (!page || left?.parentElement !== page) {
-    return () => {};
+    return { update() {}, stop() {} };
   }
 
   let frame = 0;
@@ -15,7 +15,6 @@ BVS.layout = function (wrap, right, player, send) {
     wrap.style.removeProperty('--bvs-frame-height');
   }
   function measure() {
-    frame = 0;
     const mode = player?.dataset.screen || 'normal';
     // The floating mini player still belongs to the regular two-column page.
     const regularPage = !document.fullscreenElement && (mode === 'normal' || mode === 'mini');
@@ -30,15 +29,21 @@ BVS.layout = function (wrap, right, player, send) {
     const top = wrap.getBoundingClientRect().top + scrollY;
     const available = innerHeight - top - 8;
     const picture = Math.min(left.clientWidth * 9 / 16, Math.max(180, available));
-    if (mode === 'normal' && send) bvsRowHeights.set(wrap, send.offsetHeight);
+    const rowHeight = mode === 'normal' ? send?.offsetHeight : 0;
+    if (rowHeight) bvsRowHeights.set(wrap, rowHeight);
     const height = Math.floor(picture + (bvsRowHeights.get(wrap) ?? 46)) + 'px';
     if (wrap.style.getPropertyValue('--bvs-frame-height') !== height) {
       wrap.style.setProperty('--bvs-frame-height', height);
     }
     wrap.dataset.bvsFrame = mode;
   }
+  function update() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    measure();
+  }
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(measure);
+    if (!frame) frame = requestAnimationFrame(update);
   }
   const observer = new ResizeObserver(schedule);
   for (const element of [left, right, left.firstElementChild, send]) {
@@ -46,11 +51,12 @@ BVS.layout = function (wrap, right, player, send) {
   }
   window.addEventListener('resize', schedule);
   measure();
-  return () => {
+  function stop() {
     observer.disconnect();
     window.removeEventListener('resize', schedule);
     cancelAnimationFrame(frame);
     wrap.removeAttribute('data-bvs-video-first');
     reset();
-  };
+  }
+  return { update, stop };
 };

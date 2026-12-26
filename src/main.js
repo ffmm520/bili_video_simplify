@@ -1,5 +1,7 @@
 BVS.start = function (isVideo) {
   let current;
+  let layout;
+  let layoutNodes = [];
   let route;
   let pending = 0;
   const events = new AbortController();
@@ -35,8 +37,13 @@ BVS.start = function (isVideo) {
     if (!current) return;
     current.menus?.();
     current.controls?.();
-    current.layout();
     current = null;
+  }
+
+  function stopLayout() {
+    layout?.stop();
+    layout = null;
+    layoutNodes = [];
   }
 
   function refresh() {
@@ -45,21 +52,35 @@ BVS.start = function (isVideo) {
     unmount();
     route = location.href;
     page.disconnect();
-    if (!isVideo()) return;
+    if (!isVideo()) {
+      stopLayout();
+      return;
+    }
     page.observe(document, { childList: true, subtree: true });
 
     // Size the server-rendered frame before BPX downloads or builds its UI.
     const wrap = document.querySelector(BVS.wrap);
-    if (!wrap) return;
+    if (!wrap) {
+      stopLayout();
+      return;
+    }
     const right = wrap.closest(BVS.page)?.querySelector(BVS.right);
     const player = wrap.querySelector(BVS.player);
     const send = player?.querySelector(BVS.send);
     const bar = player?.querySelector(BVS.bar);
     const parts = [[right, BVS.right], [player, BVS.player], [send, BVS.send], [bar, BVS.bar]];
+    const nodes = [wrap, right, player, send];
+    // Keep the frame and column styles in place while BPX switches modes.
+    if (nodes.some((node, index) => node !== layoutNodes[index])) {
+      stopLayout();
+      layout = BVS.layout(...nodes);
+      layoutNodes = nodes;
+    } else {
+      layout.update();
+    }
     current = {
-      nodes: [wrap, right, player, send, bar],
-      missing: parts.filter(([node]) => !node).map(([, selector]) => selector).join(','),
-      layout: BVS.layout(wrap, right, player, send)
+      nodes: [...nodes, bar],
+      missing: parts.filter(([node]) => !node).map(([, selector]) => selector).join(',')
     };
     if (player) mode.observe(player, { attributes: true, attributeFilter: ['data-screen'] });
     if (!bar) return;
@@ -84,6 +105,7 @@ BVS.start = function (isVideo) {
     events.abort();
     page.disconnect();
     unmount();
+    stopLayout();
   };
 };
 

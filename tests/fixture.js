@@ -52,7 +52,7 @@ async function test(width, height) {
     '标题与播放信息位于弹幕栏下方、操作栏上方');
   check(picture.top === left.top + 12, '播放器上方不保留原来的标题占位');
   if (width >= 1000) {
-    check(left.left >= 15 && left.left <= 33 && Math.abs(right.right + left.left - document.documentElement.clientWidth) < 2, `页面边距 ${left.left} ${right.right} ${document.documentElement.clientWidth}`);
+    check(left.left >= 15 && left.left <= 33 && Math.abs(right.right + left.left - document.body.clientWidth) < 2, `页面边距 ${left.left} ${right.right} ${document.body.clientWidth}`);
     check(Math.round(right.left - left.right) === 24 && right.width >= 320 && right.width <= 400, '右栏宽度与间隔');
     check(picture.bottom <= height && picture.width === left.width, '视频画面完整可见');
     check(Math.abs(picture.height - Math.min(left.width * 9/16, height - picture.top - 8)) < 2, '视频高度');
@@ -75,8 +75,24 @@ async function test(width, height) {
     sidebar.left === right.left && sidebar.width === right.width, '小窗模式下评论区和推荐栏保持原位和宽度');
   check(belowPlayer() && after.top + scrollY === before.top, '切换小窗保留标题顺序和播放器占位');
   check(player.offsetWidth === 320 && player.offsetHeight === 180, '小窗沿用原生尺寸');
-  scrollTo(0, 0);
+  // Return just far enough to see the bottom edge, where BPX leaves mini mode.
+  scrollBy(0, Math.floor(wrap.getBoundingClientRect().bottom) - 2);
+  await tick();
+  const edgeY = scrollY;
+  const edgeTop = comments.getBoundingClientRect().top;
+  check(wrap.getBoundingClientRect().bottom > 0 && wrap.getBoundingClientRect().bottom <= 3,
+    '向上滚动到播放器底部刚露出');
+  // BPX may keep the danmaku row hidden until its controls finish restoring.
+  send.hidden = true;
   player.dataset.screen = 'normal';
+  await tick();
+  const stayed = () => scrollY === edgeY && comments.getBoundingClientRect().top === edgeTop;
+  check(stayed(),
+    `播放器底部刚露出时评论不跳动，视口 ${width}，滚动位置 ${edgeY} → ${scrollY}`);
+  send.hidden = false;
+  await tick();
+  check(stayed(), '弹幕栏恢复后滚动位置保持不变');
+  scrollTo(0, 0);
   send.style.height = '';
   await tick();
   check(wrap.offsetHeight === reserved && player.getBoundingClientRect().width === left.width && belowPlayer(),
